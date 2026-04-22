@@ -1,0 +1,39 @@
+[Unit]
+Description=Image Edit WebUI (Next.js)
+After=network.target
+
+[Service]
+Type=simple
+
+# 请改成实际部署用户，并确保该用户可读取项目目录。
+User=ubuntu
+Group=ubuntu
+
+# 请改成实际项目部署路径。
+WorkingDirectory=/opt/image-edit-webui
+
+Environment=NODE_ENV=production
+Environment=HOSTNAME=0.0.0.0
+Environment=PORT=7008
+
+# 让 systemd 为运行时数据创建独立目录，避免直接写回代码目录。
+StateDirectory=image-edit-webui
+Environment=IMAGE_WEBUI_DATA_DIR=/var/lib/image-edit-webui
+
+# 可选：把敏感配置放到独立文件，避免直接写进服务文件。
+EnvironmentFile=-/etc/image-edit-webui/image-edit-webui.env
+
+# 如果你的 Node.js 不是装在系统 PATH 中（例如使用 nvm），请改成真实路径。
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+
+ExecStart=/usr/bin/env npm run start -- --hostname 0.0.0.0 --port 7008
+
+Restart=always
+RestartSec=5
+TimeoutStartSec=60
+
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
